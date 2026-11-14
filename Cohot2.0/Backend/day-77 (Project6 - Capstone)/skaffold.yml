@@ -1,0 +1,47 @@
+apiVersion: skaffold/v4beta13
+kind: Config
+
+build: 
+  artifacts:
+
+    - image: ai-orchestration # Image name 
+      context: ai-orchestration # Folder path where dockerfile is located
+      docker:
+        dockerfile: dockerfile # Dockerfile name
+      sync: # Synchronization of files between local and container
+        infer:
+          - "src/**" 
+
+    - image: agent  
+      context: sandbox/agent
+      docker:
+        dockerfile: dockerfile
+      sync: # Synchronization of files between local and container
+        infer:
+          - "src/**" 
+          
+    - image: router  
+      context: sandbox/router
+      docker:
+        dockerfile: dockerfile
+
+    - image: sandbox  
+      context: sandbox/server
+      docker:
+        dockerfile: dockerfile
+
+    - image: template  
+      context: sandbox/template
+      docker:
+        dockerfile: dockerfile
+
+manifests:
+  rawYaml: # Which files to deploy to spin up the kubernetes cluster
+    - k8s/ai-deployment.yml
+    - k8s/ai-service.yml
+    - k8s/sandbox-deployment.yml
+    - k8s/sandbox-service.yml
+    - k8s/router-deployment.yml
+    - k8s/router-service.yml
+    # - k8s/rbac.yml
+    - k8s/ingress.yml
