@@ -1,0 +1,23 @@
+# node-pty requires this base image to be able to compile the native module
+FROM node:20-bullseye
+
+# Install build dependencies required by node-gyp to compile node-pty
+RUN apt-get update && apt-get install -y \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . ./
+
+EXPOSE 3000
+
+RUN mkdir /workspace # Creating workspace folder in this container 
+
+CMD [ "npm", "run", "start" ]
